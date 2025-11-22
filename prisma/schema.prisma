@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+ 
+}
+
+enum SubscriptionTier {
+  Regular
+  Premium
+}
+
+model User {
+  id                String           @id @default(cuid())
+  name              String           @unique
+  avatarUrl         String?
+  subscriptionTier  SubscriptionTier @default(Regular)
+  joinDate          DateTime         @default(now())
+  hasAgreedToTerms  Boolean          @default(true)
+  passwordHash      String
+
+  finds    Find[]
+  posts    Post[]
+  comments Comment[]
+  likes    Like[]
+}
+
+model Find {
+  id                String    @id @default(cuid())
+  title             String
+  notes             String
+  dateOfFind        DateTime
+  photoUrl          String
+  timestamp         DateTime  @default(now())
+  latitude          Float?
+  longitude         Float?
+  permissionGranted Boolean   @default(false)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+}
+
+model Post {
+  id        String    @id @default(cuid())
+  content   String
+  photoUrl  String?
+  timestamp DateTime  @default(now())
+
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  comments  Comment[]
+  likes     Like[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  timestamp DateTime @default(now())
+
+  author    User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  post      Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    String
+}
+
+model Like {
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId String
+
+  @@id([userId, postId])
+}
+model Treasure {
+  id        Int      @id @default(autoincrement())
+  name      String
+  location  String
+  foundAt   DateTime @default(now())
+}
